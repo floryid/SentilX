@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { Shield, Activity, Crosshair, Zap, Globe as GlobeIcon, AlertTriangle, Maximize2, Minimize2 } from 'lucide-react';
+import ScrollReveal from '@/components/ScrollReveal';
 
 // Dynamically import Globe to avoid SSR issues
 const Globe = dynamic(() => import('react-globe.gl'), { 
@@ -73,22 +74,26 @@ export default function ThreatMapPage() {
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Handle Resize
+  // Handle Resize with ResizeObserver
   useEffect(() => {
     setMounted(true);
-    const handleResize = () => {
-      if (containerRef.current) {
+    
+    if (!containerRef.current) return;
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (let entry of entries) {
         setDimensions({
-          width: containerRef.current.offsetWidth,
-          height: containerRef.current.offsetHeight
+          width: entry.contentRect.width,
+          height: entry.contentRect.height
         });
       }
+    });
+
+    resizeObserver.observe(containerRef.current);
+
+    return () => {
+      resizeObserver.disconnect();
     };
-
-    window.addEventListener('resize', handleResize);
-    handleResize(); // Initial size
-
-    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   // Generate Attacks
@@ -140,7 +145,7 @@ export default function ThreatMapPage() {
   return (
     <div className="space-y-4 h-[calc(100vh-6rem)] flex flex-col relative overflow-hidden">
       {/* Header Overlay */}
-      <div className="absolute top-0 left-0 right-0 z-10 p-4 bg-gradient-to-b from-slate-950/80 to-transparent pointer-events-none flex justify-between items-start">
+      <ScrollReveal direction="down" className="absolute top-0 left-0 right-0 z-10 p-4 bg-gradient-to-b from-slate-950/80 to-transparent pointer-events-none flex justify-between items-start">
         <div className="pointer-events-auto">
           <h2 className="text-2xl font-bold text-white flex items-center gap-2">
             <GlobeIcon className="w-6 h-6 text-blue-500 animate-pulse" />
@@ -164,90 +169,92 @@ export default function ThreatMapPage() {
             <div className="text-2xl font-mono font-bold text-blue-500">{Math.floor(stats.bandwidth / 1024)} Gbps</div>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
 
       {/* Main 3D Globe Container */}
-      <div ref={containerRef} className="flex-1 bg-slate-950 border border-slate-800 rounded-lg relative overflow-hidden shadow-2xl shadow-blue-900/20">
-        {mounted && (
-          <Globe
-            ref={globeEl}
-            width={dimensions.width}
-            height={dimensions.height}
-            globeImageUrl="//unpkg.com/three-globe/example/img/earth-dark.jpg"
-            bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
-            backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
-            
-            // Arcs (Attacks)
-            arcsData={attacks}
-            arcColor={(d: any) => d.color}
-            arcDashLength={0.4}
-            arcDashGap={0.2}
-            arcDashAnimateTime={1500}
-            arcStroke={0.5}
-            arcAltitude={0.3}
-            
-            // Points (Cities)
-            pointsData={CITIES}
-            pointColor={() => '#ffffff'}
-            pointAltitude={0.01}
-            pointRadius={0.5}
-            
-            // Rings (Impact)
-            ringsData={attacks}
-            ringColor={(d: any) => d.color}
-            ringMaxRadius={5}
-            ringPropagationSpeed={5}
-            ringRepeatPeriod={800}
+      <ScrollReveal direction="up" delay={0.2} className="flex-1 w-full flex flex-col">
+        <div ref={containerRef} className="flex-1 bg-slate-950 border border-slate-800 rounded-lg relative overflow-hidden shadow-2xl shadow-blue-900/20 w-full h-full">
+          {mounted && (
+            <Globe
+              ref={globeEl}
+              width={dimensions.width}
+              height={dimensions.height}
+              globeImageUrl="//unpkg.com/three-globe/example/img/earth-dark.jpg"
+              bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
+              backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
+              
+              // Arcs (Attacks)
+              arcsData={attacks}
+              arcColor={(d: any) => d.color}
+              arcDashLength={0.4}
+              arcDashGap={0.2}
+              arcDashAnimateTime={1500}
+              arcStroke={0.5}
+              arcAltitude={0.3}
+              
+              // Points (Cities)
+              pointsData={CITIES}
+              pointColor={() => '#ffffff'}
+              pointAltitude={0.01}
+              pointRadius={0.5}
+              
+              // Rings (Impact)
+              ringsData={attacks}
+              ringColor={(d: any) => d.color}
+              ringMaxRadius={5}
+              ringPropagationSpeed={5}
+              ringRepeatPeriod={800}
 
-            // Labels
-            labelsData={CITIES}
-            labelLat={(d: any) => d.lat}
-            labelLng={(d: any) => d.lng}
-            labelText={(d: any) => d.name}
-            labelSize={1}
-            labelDotRadius={0.5}
-            labelColor={() => 'rgba(255, 255, 255, 0.75)'}
-            labelResolution={2}
-          />
-        )}
-        
-        {/* HUD Overlay - Bottom Left */}
-        <div className="absolute bottom-4 left-4 z-10 w-80 pointer-events-none">
-          <div className="bg-slate-900/80 backdrop-blur border border-slate-800 p-4 rounded-lg pointer-events-auto">
-            <h3 className="text-white font-medium mb-3 flex items-center border-b border-slate-700 pb-2">
-              <Activity className="w-4 h-4 mr-2 text-blue-400" /> Live Attack Feed
-            </h3>
-            <div className="space-y-2 max-h-40 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-700">
-              {attacks.slice().reverse().map((attack) => (
-                <div key={attack.id} className="flex items-center justify-between text-xs animate-in fade-in slide-in-from-left-4 duration-300">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: attack.color[0] }}></span>
-                    <span className="text-slate-300">{attack.name}</span>
+              // Labels
+              labelsData={CITIES}
+              labelLat={(d: any) => d.lat}
+              labelLng={(d: any) => d.lng}
+              labelText={(d: any) => d.name}
+              labelSize={1}
+              labelDotRadius={0.5}
+              labelColor={() => 'rgba(255, 255, 255, 0.75)'}
+              labelResolution={2}
+            />
+          )}
+          
+          {/* HUD Overlay - Bottom Left */}
+          <ScrollReveal direction="right" delay={0.4} className="absolute bottom-4 left-4 z-10 w-80 pointer-events-none">
+            <div className="bg-slate-900/80 backdrop-blur border border-slate-800 p-4 rounded-lg pointer-events-auto">
+              <h3 className="text-white font-medium mb-3 flex items-center border-b border-slate-700 pb-2">
+                <Activity className="w-4 h-4 mr-2 text-blue-400" /> Live Attack Feed
+              </h3>
+              <div className="space-y-2 max-h-40 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-700">
+                {attacks.slice().reverse().map((attack) => (
+                  <div key={attack.id} className="flex items-center justify-between text-xs animate-in fade-in slide-in-from-left-4 duration-300">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: attack.color[0] }}></span>
+                      <span className="text-slate-300">{attack.name}</span>
+                    </div>
+                    <div className="text-slate-500 font-mono">
+                      {attack.source.substring(0, 3).toUpperCase()} <span className="text-slate-700">➔</span> {attack.target.substring(0, 3).toUpperCase()}
+                    </div>
                   </div>
-                  <div className="text-slate-500 font-mono">
-                    {attack.source.substring(0, 3).toUpperCase()} <span className="text-slate-700">➔</span> {attack.target.substring(0, 3).toUpperCase()}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
+          </ScrollReveal>
 
-        {/* HUD Overlay - Bottom Right (Legend) */}
-        <div className="absolute bottom-4 right-4 z-10 pointer-events-none">
-          <div className="bg-slate-900/80 backdrop-blur border border-slate-800 p-4 rounded-lg pointer-events-auto">
-            <h3 className="text-white font-medium mb-2 text-xs uppercase tracking-wider text-right">Threat Types</h3>
-            <div className="flex flex-col gap-2 items-end">
-              {ATTACK_TYPES.map((type) => (
-                <div key={type.type} className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400">{type.type}</span>
-                  <div className="w-16 h-1 rounded-full bg-gradient-to-r" style={{ backgroundImage: `linear-gradient(to right, ${type.color[0]}, ${type.color[1]})` }}></div>
-                </div>
-              ))}
+          {/* HUD Overlay - Bottom Right (Legend) */}
+          <ScrollReveal direction="left" delay={0.4} className="absolute bottom-4 right-4 z-10 pointer-events-none">
+            <div className="bg-slate-900/80 backdrop-blur border border-slate-800 p-4 rounded-lg pointer-events-auto">
+              <h3 className="text-white font-medium mb-2 text-xs uppercase tracking-wider text-right">Threat Types</h3>
+              <div className="flex flex-col gap-2 items-end">
+                {ATTACK_TYPES.map((type) => (
+                  <div key={type.type} className="flex items-center gap-2">
+                    <span className="text-xs text-slate-400">{type.type}</span>
+                    <div className="w-16 h-1 rounded-full bg-gradient-to-r" style={{ backgroundImage: `linear-gradient(to right, ${type.color[0]}, ${type.color[1]})` }}></div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
-      </div>
+      </ScrollReveal>
     </div>
   );
 }

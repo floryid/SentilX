@@ -31,23 +31,26 @@ export default function MiniGlobe() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [arcs, setArcs] = useState<any[]>([]);
 
-  // Handle Resize
+  // Handle Resize with ResizeObserver
   useEffect(() => {
     setMounted(true);
-    const handleResize = () => {
-      if (containerRef.current) {
+    
+    if (!containerRef.current) return;
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (let entry of entries) {
         setDimensions({
-          width: containerRef.current.offsetWidth,
-          height: containerRef.current.offsetHeight
+          width: entry.contentRect.width,
+          height: entry.contentRect.height
         });
       }
+    });
+
+    resizeObserver.observe(containerRef.current);
+
+    return () => {
+      resizeObserver.disconnect();
     };
-
-    window.addEventListener('resize', handleResize);
-    // Slight delay to ensure parent container has sized correctly
-    setTimeout(handleResize, 100);
-
-    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   // Simple Arc Generation

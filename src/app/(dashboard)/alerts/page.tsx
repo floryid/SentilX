@@ -8,6 +8,8 @@ import {
   Archive, AlertTriangle, CheckCircle, Clock
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { useLanguage } from '@/context/LanguageContext';
+import ScrollReveal from '@/components/ScrollReveal';
 
 // --- Types ---
 type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO';
@@ -62,6 +64,7 @@ const initialAlerts: Alert[] = Array.from({ length: 15 }).map((_, i) => {
 }).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 
 export default function AlertsPage() {
+  const { t } = useLanguage();
   // --- State ---
   const [alerts, setAlerts] = useState<Alert[]>(initialAlerts);
   const [isLive, setIsLive] = useState(false);
@@ -179,71 +182,76 @@ export default function AlertsPage() {
   };
 
   return (
-    <div className="space-y-6 h-[calc(100vh-100px)] flex flex-col">
+    <div className="space-y-6 flex flex-col h-[calc(100vh-7rem)] min-h-[600px]">
       {/* Header Area */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-            <AlertCircle className="w-6 h-6 text-red-500" />
-            Security Alerts
-          </h2>
-          <p className="text-slate-400 text-sm">Real-time threat detection feed</p>
-        </div>
-        
-        <div className="flex gap-3">
-          <button 
-            onClick={() => setIsLive(!isLive)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md border font-medium transition-all ${
-              isLive 
-                ? 'bg-red-500/20 text-red-400 border-red-500/50 animate-pulse' 
-                : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-            }`}
-          >
-            {isLive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-            {isLive ? 'Live Feed Active' : 'Resume Feed'}
-          </button>
+      <ScrollReveal direction="down">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+              <AlertCircle className="w-6 h-6 text-red-500" />
+              {t.alertsPage.title}
+            </h2>
+            <p className="text-slate-400 text-sm">{t.alertsPage.subtitle}</p>
+          </div>
           
-          <button className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-slate-300 rounded-md border border-slate-700 hover:bg-slate-700 hover:text-white transition-colors">
-            <Download className="w-4 h-4" />
-            Export
-          </button>
+          <div className="flex gap-3">
+            <button 
+              onClick={() => setIsLive(!isLive)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-md border font-medium transition-all ${
+                isLive 
+                  ? 'bg-red-500/20 text-red-400 border-red-500/50 animate-pulse' 
+                  : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+              }`}
+            >
+              {isLive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              {isLive ? t.alertsPage.liveFeedActive : t.alertsPage.resumeFeed}
+            </button>
+            
+            <button className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-slate-300 rounded-md border border-slate-700 hover:bg-slate-700 hover:text-white transition-colors">
+              <Download className="w-4 h-4" />
+              {t.alertsPage.export}
+            </button>
+          </div>
         </div>
-      </div>
+      </ScrollReveal>
 
       {/* Stats Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-slate-900 border border-slate-800 p-4 rounded-lg flex items-center justify-between">
-          <div>
-            <div className="text-slate-400 text-xs uppercase tracking-wider">Total Alerts</div>
-            <div className="text-2xl font-bold text-white">{stats.total}</div>
+      <ScrollReveal direction="up" delay={0.2}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="bg-slate-900 border border-slate-800 p-4 rounded-lg flex items-center justify-between">
+            <div>
+              <div className="text-slate-400 text-xs uppercase tracking-wider">{t.alertsPage.stats.total}</div>
+              <div className="text-2xl font-bold text-white">{stats.total}</div>
+            </div>
+            <div className="p-2 bg-slate-800 rounded-full text-slate-400"><Filter className="w-5 h-5" /></div>
           </div>
-          <div className="p-2 bg-slate-800 rounded-full text-slate-400"><Filter className="w-5 h-5" /></div>
-        </div>
-        <div className="bg-red-900/10 border border-red-900/30 p-4 rounded-lg flex items-center justify-between">
-          <div>
-            <div className="text-red-400 text-xs uppercase tracking-wider">Critical</div>
-            <div className="text-2xl font-bold text-red-500">{stats.critical}</div>
+          <div className="bg-red-900/10 border border-red-900/30 p-4 rounded-lg flex items-center justify-between">
+            <div>
+              <div className="text-red-400 text-xs uppercase tracking-wider">{t.alertsPage.stats.critical}</div>
+              <div className="text-2xl font-bold text-red-500">{stats.critical}</div>
+            </div>
+            <div className="p-2 bg-red-900/20 rounded-full text-red-500"><AlertTriangle className="w-5 h-5" /></div>
           </div>
-          <div className="p-2 bg-red-900/20 rounded-full text-red-500"><AlertTriangle className="w-5 h-5" /></div>
-        </div>
-        <div className="bg-orange-900/10 border border-orange-900/30 p-4 rounded-lg flex items-center justify-between">
-          <div>
-            <div className="text-orange-400 text-xs uppercase tracking-wider">High Severity</div>
-            <div className="text-2xl font-bold text-orange-500">{stats.high}</div>
+          <div className="bg-orange-900/10 border border-orange-900/30 p-4 rounded-lg flex items-center justify-between">
+            <div>
+              <div className="text-orange-400 text-xs uppercase tracking-wider">{t.alertsPage.stats.high}</div>
+              <div className="text-2xl font-bold text-orange-500">{stats.high}</div>
+            </div>
+            <div className="p-2 bg-orange-900/20 rounded-full text-orange-500"><AlertCircle className="w-5 h-5" /></div>
           </div>
-          <div className="p-2 bg-orange-900/20 rounded-full text-orange-500"><AlertCircle className="w-5 h-5" /></div>
-        </div>
-        <div className="bg-blue-900/10 border border-blue-900/30 p-4 rounded-lg flex items-center justify-between">
-          <div>
-            <div className="text-blue-400 text-xs uppercase tracking-wider">New Unread</div>
-            <div className="text-2xl font-bold text-blue-500">{stats.new}</div>
+          <div className="bg-blue-900/10 border border-blue-900/30 p-4 rounded-lg flex items-center justify-between">
+            <div>
+              <div className="text-blue-400 text-xs uppercase tracking-wider">{t.alertsPage.stats.new}</div>
+              <div className="text-2xl font-bold text-blue-500">{stats.new}</div>
+            </div>
+            <div className="p-2 bg-blue-900/20 rounded-full text-blue-500"><CheckCircle className="w-5 h-5" /></div>
           </div>
-          <div className="p-2 bg-blue-900/20 rounded-full text-blue-500"><CheckCircle className="w-5 h-5" /></div>
         </div>
-      </div>
+      </ScrollReveal>
 
       {/* Main Content */}
-      <div className="flex-1 bg-slate-900 border border-slate-800 rounded-lg overflow-hidden flex flex-col">
+      <ScrollReveal direction="up" delay={0.4} className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 bg-slate-900 border border-slate-800 rounded-lg overflow-hidden flex flex-col">
         {/* Toolbar */}
         <div className="p-4 border-b border-slate-800 flex flex-col md:flex-row gap-4 justify-between bg-slate-900/50">
           <div className="flex gap-2 flex-1 overflow-x-auto pb-2 md:pb-0">
@@ -251,7 +259,7 @@ export default function AlertsPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input 
                 type="text" 
-                placeholder="Search alerts..." 
+                placeholder={t.alertsPage.searchPlaceholder} 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-md text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-full md:w-64"
@@ -263,7 +271,7 @@ export default function AlertsPage() {
               onChange={(e) => setFilterSeverity(e.target.value)}
               className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-md text-sm text-slate-300 focus:outline-none focus:border-blue-500"
             >
-              <option value="All">All Severities</option>
+              <option value="All">{t.alertsPage.filters.allSeverities}</option>
               <option value="CRITICAL">Critical</option>
               <option value="HIGH">High</option>
               <option value="MEDIUM">Medium</option>
@@ -275,7 +283,7 @@ export default function AlertsPage() {
               onChange={(e) => setFilterStatus(e.target.value)}
               className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-md text-sm text-slate-300 focus:outline-none focus:border-blue-500"
             >
-              <option value="All">All Statuses</option>
+              <option value="All">{t.alertsPage.filters.allStatuses}</option>
               <option value="New">New</option>
               <option value="Investigating">Investigating</option>
               <option value="Resolved">Resolved</option>
@@ -285,7 +293,7 @@ export default function AlertsPage() {
 
           {selectedAlerts.size > 0 && (
             <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-5 duration-200">
-              <span className="text-sm text-slate-400 mr-2">{selectedAlerts.size} selected</span>
+              <span className="text-sm text-slate-400 mr-2">{selectedAlerts.size} {t.alertsPage.table.selected}</span>
               <button 
                 onClick={() => handleBulkAction('resolve')}
                 className="p-2 text-green-400 hover:bg-green-900/20 rounded-md transition-colors"
@@ -430,7 +438,8 @@ export default function AlertsPage() {
             </button>
           </div>
         </div>
-      </div>
+        </div>
+      </ScrollReveal>
     </div>
   );
 }

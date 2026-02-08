@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Shield, Plus, Search, Filter, MoreVertical, ToggleLeft, ToggleRight, Trash2, Edit, X } from 'lucide-react';
+import ScrollReveal from '@/components/ScrollReveal';
 
 const mockRules = [
   { id: 'R-1001', name: 'Block SQL Injection Patterns', type: 'WAF', severity: 'Critical', status: 'active', hits: '1,245', lastTriggered: '2m ago' },
@@ -85,148 +86,154 @@ export default function RulesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-white">Security Rules</h2>
-          <p className="text-slate-400">Manage detection rules and automated responses</p>
+      <ScrollReveal direction="down">
+        <div className="flex justify-between items-center">
+          <div>
+            <h2 className="text-2xl font-bold text-white">Security Rules</h2>
+            <p className="text-slate-400">Manage detection rules and automated responses</p>
+          </div>
+          <button 
+            onClick={handleAddNew}
+            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Create New Rule</span>
+          </button>
         </div>
-        <button 
-          onClick={handleAddNew}
-          className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Create New Rule</span>
-        </button>
-      </div>
+      </ScrollReveal>
 
       {/* Filters and Search */}
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
-          <input
-            type="text"
-            placeholder="Search rules..."
-            className="w-full bg-slate-900 border border-slate-800 rounded-md pl-10 pr-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+      <ScrollReveal direction="right" delay={0.2}>
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+            <input
+              type="text"
+              placeholder="Search rules..."
+              className="w-full bg-slate-900 border border-slate-800 rounded-md pl-10 pr-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-2">
+            {['ALL', 'WAF', 'IDS', 'Firewall', 'Rate Limit'].map((type) => (
+              <button
+                key={type}
+                onClick={() => setFilterType(type)}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  filterType === type
+                    ? 'bg-blue-600/20 text-blue-400 border border-blue-600/50'
+                    : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
+                }`}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-2">
-          {['ALL', 'WAF', 'IDS', 'Firewall', 'Rate Limit'].map((type) => (
-            <button
-              key={type}
-              onClick={() => setFilterType(type)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                filterType === type
-                  ? 'bg-blue-600/20 text-blue-400 border border-blue-600/50'
-                  : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800'
-              }`}
-            >
-              {type}
-            </button>
-          ))}
-        </div>
-      </div>
+      </ScrollReveal>
 
       {/* Rules Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
-        <table className="w-full text-left">
-          <thead className="bg-slate-800/50 border-b border-slate-800">
-            <tr>
-              <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Rule Name</th>
-              <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
-              <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Severity</th>
-              <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
-              <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Hits</th>
-              <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800">
-            {filteredRules.map((rule) => (
-              <tr key={rule.id} className="hover:bg-slate-800/30 transition-colors">
-                <td className="p-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-slate-800 rounded">
-                      <Shield className={`w-4 h-4 ${
-                        rule.severity === 'Critical' ? 'text-red-500' :
-                        rule.severity === 'High' ? 'text-orange-500' :
-                        rule.severity === 'Medium' ? 'text-yellow-500' :
-                        'text-blue-500'
-                      }`} />
-                    </div>
-                    <div>
-                      <div className="font-medium text-white">{rule.name}</div>
-                      <div className="text-xs text-slate-500 font-mono">{rule.id}</div>
-                    </div>
-                  </div>
-                </td>
-                <td className="p-4">
-                  <span className="px-2 py-1 rounded text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
-                    {rule.type}
-                  </span>
-                </td>
-                <td className="p-4">
-                  <span className={`text-sm font-medium ${
-                    rule.severity === 'Critical' ? 'text-red-500' :
-                    rule.severity === 'High' ? 'text-orange-500' :
-                    rule.severity === 'Medium' ? 'text-yellow-500' :
-                    'text-blue-500'
-                  }`}>
-                    {rule.severity}
-                  </span>
-                </td>
-                <td className="p-4">
-                  <button 
-                    onClick={() => toggleStatus(rule.id)}
-                    className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border ${
-                      rule.status === 'active' 
-                        ? 'bg-green-900/20 text-green-500 border-green-900 hover:bg-green-900/30' 
-                        : 'bg-slate-800 text-slate-500 border-slate-700 hover:bg-slate-700'
-                    }`}
-                  >
-                    {rule.status === 'active' ? (
-                      <>
-                        <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                        ACTIVE
-                      </>
-                    ) : (
-                      <>
-                        <div className="w-1.5 h-1.5 rounded-full bg-slate-500" />
-                        DISABLED
-                      </>
-                    )}
-                  </button>
-                </td>
-                <td className="p-4">
-                  <div className="text-sm text-white">{rule.hits}</div>
-                  <div className="text-xs text-slate-500">{rule.lastTriggered}</div>
-                </td>
-                <td className="p-4">
-                  <div className="flex items-center gap-2">
-                    <button 
-                      onClick={() => handleEdit(rule)}
-                      className="p-1.5 hover:bg-slate-800 rounded text-slate-400 hover:text-white transition-colors"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </button>
-                    <button 
-                      onClick={() => handleDelete(rule.id)}
-                      className="p-1.5 hover:bg-red-900/20 rounded text-slate-400 hover:text-red-500 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </td>
+      <ScrollReveal direction="up" delay={0.3}>
+        <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+          <table className="w-full text-left">
+            <thead className="bg-slate-800/50 border-b border-slate-800">
+              <tr>
+                <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Rule Name</th>
+                <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Severity</th>
+                <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Hits</th>
+                <th className="p-4 text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {filteredRules.length === 0 && (
-          <div className="p-8 text-center text-slate-500">
-            No rules found matching your filters.
-          </div>
-        )}
-      </div>
+            </thead>
+            <tbody className="divide-y divide-slate-800">
+              {filteredRules.map((rule) => (
+                <tr key={rule.id} className="hover:bg-slate-800/30 transition-colors">
+                  <td className="p-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="p-2 bg-slate-800 rounded">
+                        <Shield className={`w-4 h-4 ${
+                          rule.severity === 'Critical' ? 'text-red-500' :
+                          rule.severity === 'High' ? 'text-orange-500' :
+                          rule.severity === 'Medium' ? 'text-yellow-500' :
+                          'text-blue-500'
+                        }`} />
+                      </div>
+                      <div>
+                        <div className="font-medium text-white">{rule.name}</div>
+                        <div className="text-xs text-slate-500 font-mono">{rule.id}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="p-4">
+                    <span className="px-2 py-1 rounded text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                      {rule.type}
+                    </span>
+                  </td>
+                  <td className="p-4">
+                    <span className={`text-sm font-medium ${
+                      rule.severity === 'Critical' ? 'text-red-500' :
+                      rule.severity === 'High' ? 'text-orange-500' :
+                      rule.severity === 'Medium' ? 'text-yellow-500' :
+                      'text-blue-500'
+                    }`}>
+                      {rule.severity}
+                    </span>
+                  </td>
+                  <td className="p-4">
+                    <button 
+                      onClick={() => toggleStatus(rule.id)}
+                      className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border ${
+                        rule.status === 'active' 
+                          ? 'bg-green-900/20 text-green-500 border-green-900 hover:bg-green-900/30' 
+                          : 'bg-slate-800 text-slate-500 border-slate-700 hover:bg-slate-700'
+                      }`}
+                    >
+                      {rule.status === 'active' ? (
+                        <>
+                          <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                          ACTIVE
+                        </>
+                      ) : (
+                        <>
+                          <div className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+                          DISABLED
+                        </>
+                      )}
+                    </button>
+                  </td>
+                  <td className="p-4">
+                    <div className="text-sm text-white">{rule.hits}</div>
+                    <div className="text-xs text-slate-500">{rule.lastTriggered}</div>
+                  </td>
+                  <td className="p-4">
+                    <div className="flex items-center gap-2">
+                      <button 
+                        onClick={() => handleEdit(rule)}
+                        className="p-1.5 hover:bg-slate-800 rounded text-slate-400 hover:text-white transition-colors"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button 
+                        onClick={() => handleDelete(rule.id)}
+                        className="p-1.5 hover:bg-red-900/20 rounded text-slate-400 hover:text-red-500 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {filteredRules.length === 0 && (
+            <div className="p-8 text-center text-slate-500">
+              No rules found matching your filters.
+            </div>
+          )}
+        </div>
+      </ScrollReveal>
 
       {/* Modal */}
       {isModalOpen && (

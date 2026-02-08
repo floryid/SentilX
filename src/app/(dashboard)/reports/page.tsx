@@ -6,6 +6,7 @@ import {
   ChevronDown, MoreHorizontal, Search, Trash2, Check, X, AlertCircle,
   FileSpreadsheet, FileJson, RefreshCw, Mail, Shield
 } from 'lucide-react';
+import ScrollReveal from '@/components/ScrollReveal';
 
 // Types
 type ReportStatus = 'Ready' | 'Processing' | 'Failed';
@@ -149,49 +150,54 @@ export default function ReportsPage() {
   );
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-            <FileText className="w-6 h-6 text-blue-500" />
-            Reports & Analytics
-          </h2>
-          <p className="text-slate-400">Generate, view, and schedule security reports</p>
+      <ScrollReveal direction="down">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+              <FileText className="w-6 h-6 text-blue-500" />
+              Reports & Analytics
+            </h2>
+            <p className="text-slate-400">Generate, view, and schedule security reports</p>
+          </div>
+          <button 
+            onClick={() => setIsGenerateModalOpen(true)}
+            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/20 hover:shadow-blue-900/40 active:scale-95"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Generate New Report</span>
+          </button>
         </div>
-        <button 
-          onClick={() => setIsGenerateModalOpen(true)}
-          className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/20 hover:shadow-blue-900/40 active:scale-95"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Generate New Report</span>
-        </button>
-      </div>
+      </ScrollReveal>
 
       {/* Quick Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <StatsCard 
-          icon={<FileText className="w-6 h-6" />} 
-          color="blue" 
-          value={reports.length} 
-          label="Total Reports" 
-        />
-        <StatsCard 
-          icon={<Calendar className="w-6 h-6" />} 
-          color="purple" 
-          value={schedules.filter(s => s.active).length} 
-          label="Active Schedules" 
-        />
-        <StatsCard 
-          icon={<FileBarChart className="w-6 h-6" />} 
-          color="green" 
-          value={formattedTotalSize} 
-          label="Storage Used" 
-        />
-      </div>
+      <ScrollReveal direction="up" delay={0.2}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <StatsCard 
+            icon={<FileText className="w-6 h-6" />} 
+            color="blue" 
+            value={reports.length} 
+            label="Total Reports" 
+          />
+          <StatsCard 
+            icon={<Calendar className="w-6 h-6" />} 
+            color="purple" 
+            value={schedules.filter(s => s.active).length} 
+            label="Active Schedules" 
+          />
+          <StatsCard 
+            icon={<FileBarChart className="w-6 h-6" />} 
+            color="green" 
+            value={formattedTotalSize} 
+            label="Storage Used" 
+          />
+        </div>
+      </ScrollReveal>
 
       {/* Main Content Area */}
-      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden min-h-[500px] shadow-xl">
+      <ScrollReveal direction="up" delay={0.4}>
+        <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden min-h-[500px] shadow-xl">
         {/* Tabs */}
         <div className="flex border-b border-slate-800">
           <TabButton 
@@ -350,6 +356,7 @@ export default function ReportsPage() {
           )}
         </div>
       </div>
+      </ScrollReveal>
 
       {/* Generate Report Modal */}
       {isGenerateModalOpen && (

@@ -7,6 +7,7 @@ import {
   Activity, Cpu, Database, Wifi, Lock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ScrollReveal from '@/components/ScrollReveal';
 
 // --- Types ---
 interface Asset {
@@ -124,124 +125,130 @@ export default function AssetsPage() {
   return (
     <div className="space-y-6 h-full flex flex-col">
       {/* Header & Controls */}
-      <div className="flex flex-col gap-4">
-        <div className="flex justify-between items-start md:items-center flex-col md:flex-row gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Server className="w-6 h-6 text-blue-500" />
-              Asset Inventory
-            </h2>
-            <p className="text-slate-400 text-sm">Real-time monitoring of {stats.total} registered devices</p>
-          </div>
-          
-          <div className="flex gap-2 w-full md:w-auto">
-            <button 
-              onClick={handleScan}
-              disabled={isScanning}
-              className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-all ${isScanning ? 'opacity-70 cursor-wait' : ''}`}
-            >
-              <RefreshCw className={`w-4 h-4 ${isScanning ? 'animate-spin' : ''}`} />
-              {isScanning ? 'Scanning...' : 'Scan Network'}
-            </button>
-            <button className="px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700 border border-slate-700 flex items-center gap-2">
-              <HardDrive className="w-4 h-4" /> Add Asset
-            </button>
-          </div>
-        </div>
-
-        {/* Filters Bar */}
-        <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-col md:flex-row gap-4 items-center justify-between">
-          <div className="flex flex-1 gap-4 w-full md:w-auto">
-            <div className="relative flex-1 md:max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-              <input 
-                type="text" 
-                placeholder="Search assets..." 
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:ring-1 focus:ring-blue-500 outline-none"
-              />
+      <ScrollReveal direction="down">
+        <div className="flex flex-col gap-4">
+          <div className="flex justify-between items-start md:items-center flex-col md:flex-row gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+                <Server className="w-6 h-6 text-blue-500" />
+                Asset Inventory
+              </h2>
+              <p className="text-slate-400 text-sm">Real-time monitoring of {stats.total} registered devices</p>
             </div>
             
-            <div className="flex items-center gap-2 border-l border-slate-800 pl-4">
-              <Filter className="w-4 h-4 text-slate-500" />
-              <select 
-                value={filterStatus} 
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-300 outline-none focus:border-blue-500"
+            <div className="flex gap-2 w-full md:w-auto">
+              <button 
+                onClick={handleScan}
+                disabled={isScanning}
+                className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-all ${isScanning ? 'opacity-70 cursor-wait' : ''}`}
               >
-                <option value="All">All Status</option>
-                <option value="Healthy">Healthy</option>
-                <option value="Warning">Warning</option>
-                <option value="Critical">Critical</option>
-                <option value="Offline">Offline</option>
-              </select>
-              
-              <select 
-                value={filterType} 
-                onChange={(e) => setFilterType(e.target.value)}
-                className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-300 outline-none focus:border-blue-500"
-              >
-                <option value="All">All Types</option>
-                <option value="Server">Server</option>
-                <option value="Database">Database</option>
-                <option value="Endpoint">Endpoint</option>
-                <option value="IoT">IoT</option>
-              </select>
+                <RefreshCw className={`w-4 h-4 ${isScanning ? 'animate-spin' : ''}`} />
+                {isScanning ? 'Scanning...' : 'Scan Network'}
+              </button>
+              <button className="px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700 border border-slate-700 flex items-center gap-2">
+                <HardDrive className="w-4 h-4" /> Add Asset
+              </button>
             </div>
           </div>
 
-          <div className="flex bg-slate-950 rounded-lg p-1 border border-slate-800">
-            <button 
-              onClick={() => setViewMode('grid')}
-              className={`p-2 rounded-md transition-colors ${viewMode === 'grid' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}
-            >
-              <Grid className="w-4 h-4" />
-            </button>
-            <button 
-              onClick={() => setViewMode('list')}
-              className={`p-2 rounded-md transition-colors ${viewMode === 'list' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}
-            >
-              <List className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+          {/* Filters Bar */}
+          <ScrollReveal direction="up" delay={0.2}>
+            <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-col md:flex-row gap-4 items-center justify-between">
+              <div className="flex flex-1 gap-4 w-full md:w-auto">
+                <div className="relative flex-1 md:max-w-xs">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <input 
+                    type="text" 
+                    placeholder="Search assets..." 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:ring-1 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+                
+                <div className="flex items-center gap-2 border-l border-slate-800 pl-4">
+                  <Filter className="w-4 h-4 text-slate-500" />
+                  <select 
+                    value={filterStatus} 
+                    onChange={(e) => setFilterStatus(e.target.value)}
+                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-300 outline-none focus:border-blue-500"
+                  >
+                    <option value="All">All Status</option>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Warning">Warning</option>
+                    <option value="Critical">Critical</option>
+                    <option value="Offline">Offline</option>
+                  </select>
+                  
+                  <select 
+                    value={filterType} 
+                    onChange={(e) => setFilterType(e.target.value)}
+                    className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-300 outline-none focus:border-blue-500"
+                  >
+                    <option value="All">All Types</option>
+                    <option value="Server">Server</option>
+                    <option value="Database">Database</option>
+                    <option value="Endpoint">Endpoint</option>
+                    <option value="IoT">IoT</option>
+                  </select>
+                </div>
+              </div>
 
-        {/* Stats Summary Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
-            <div className="p-2 bg-blue-500/10 rounded-full text-blue-500"><Server className="w-4 h-4" /></div>
-            <div>
-              <div className="text-xl font-bold text-white">{stats.total}</div>
-              <div className="text-xs text-slate-400">Total Assets</div>
+              <div className="flex bg-slate-950 rounded-lg p-1 border border-slate-800">
+                <button 
+                  onClick={() => setViewMode('grid')}
+                  className={`p-2 rounded-md transition-colors ${viewMode === 'grid' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}
+                >
+                  <Grid className="w-4 h-4" />
+                </button>
+                <button 
+                  onClick={() => setViewMode('list')}
+                  className={`p-2 rounded-md transition-colors ${viewMode === 'list' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}
+                >
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-          </div>
-          <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
-            <div className="p-2 bg-green-500/10 rounded-full text-green-500"><CheckCircle className="w-4 h-4" /></div>
-            <div>
-              <div className="text-xl font-bold text-white">{stats.healthy}</div>
-              <div className="text-xs text-slate-400">Healthy</div>
+          </ScrollReveal>
+
+          {/* Stats Summary Strip */}
+          <ScrollReveal direction="up" delay={0.3}>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
+                <div className="p-2 bg-blue-500/10 rounded-full text-blue-500"><Server className="w-4 h-4" /></div>
+                <div>
+                  <div className="text-xl font-bold text-white">{stats.total}</div>
+                  <div className="text-xs text-slate-400">Total Assets</div>
+                </div>
+              </div>
+              <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
+                <div className="p-2 bg-green-500/10 rounded-full text-green-500"><CheckCircle className="w-4 h-4" /></div>
+                <div>
+                  <div className="text-xl font-bold text-white">{stats.healthy}</div>
+                  <div className="text-xs text-slate-400">Healthy</div>
+                </div>
+              </div>
+              <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
+                <div className="p-2 bg-yellow-500/10 rounded-full text-yellow-500"><AlertTriangle className="w-4 h-4" /></div>
+                <div>
+                  <div className="text-xl font-bold text-white">{stats.warning}</div>
+                  <div className="text-xs text-slate-400">Warning</div>
+                </div>
+              </div>
+              <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
+                <div className="p-2 bg-red-500/10 rounded-full text-red-500"><XCircle className="w-4 h-4" /></div>
+                <div>
+                  <div className="text-xl font-bold text-white">{stats.critical + stats.offline}</div>
+                  <div className="text-xs text-slate-400">Critical / Offline</div>
+                </div>
+              </div>
             </div>
-          </div>
-          <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
-            <div className="p-2 bg-yellow-500/10 rounded-full text-yellow-500"><AlertTriangle className="w-4 h-4" /></div>
-            <div>
-              <div className="text-xl font-bold text-white">{stats.warning}</div>
-              <div className="text-xs text-slate-400">Warning</div>
-            </div>
-          </div>
-          <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
-            <div className="p-2 bg-red-500/10 rounded-full text-red-500"><XCircle className="w-4 h-4" /></div>
-            <div>
-              <div className="text-xl font-bold text-white">{stats.critical + stats.offline}</div>
-              <div className="text-xs text-slate-400">Critical / Offline</div>
-            </div>
-          </div>
+          </ScrollReveal>
         </div>
-      </div>
+      </ScrollReveal>
 
       {/* Content Area */}
-      <div className="flex-1 overflow-y-auto min-h-0 pr-2">
+      <ScrollReveal direction="up" delay={0.4} className="flex-1 overflow-y-auto min-h-0 pr-2">
         {viewMode === 'grid' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-6">
             <AnimatePresence>
@@ -311,7 +318,7 @@ export default function AssetsPage() {
             </table>
           </div>
         )}
-      </div>
+      </ScrollReveal>
     </div>
   );
 }
